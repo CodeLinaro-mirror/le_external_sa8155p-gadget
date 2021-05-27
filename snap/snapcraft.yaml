@@ -35,6 +35,55 @@ parts:
     organize:
       '*': blobs/
 
+  abl:
+    plugin: nil
+    source: https://git.launchpad.net/~ubuntu-cervinia/+git/edk2
+    source-type: git
+    source-branch: uefi.lnx.1.9.1.r3-rel-uc20
+    source-depth: 1
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_EDK2:-}" ]; then
+        git clone ${SA8155P_GADGET_SNAP_EDK2} ${SNAPCRAFT_PART_SRC}
+      else
+        snapcraftctl pull
+      fi
+    override-build: |
+      [ -e out ] && rm -rf out
+      # make sure default python is 2.x
+      mkdir -p bin
+      ln -f -s $(which python2) bin/python
+      export PATH="${SNAPCRAFT_PART_BUILD}/bin:${PATH}"
+      export CC=gcc
+      export CXX=g++
+      export LD=ld
+      export AR=ar
+      export LINUX_BOOT_CPU_SELECTION_ENABLED=1
+      export TARGET_LINUX_BOOT_CPU_ID=7
+      export clang_dir=${SNAPCRAFT_STAGE}/recipe-sysroot-native
+      make -j 1 \
+          'CLANG_BIN=/usr/bin/' \
+          'CLANG_PREFIX=/usr/bin/aarch64-linux-gnu-' \
+          'TARGET_ARCHITECTURE=aarch64' \
+          'BUILDDIR=${PWD}' \
+          'BOOTLOADER_OUT=${PWD}/out' \
+          'ENABLE_LE_VARIANT=false' \
+          'VERIFIED_BOOT_LE=0' \
+          'VERITY_LE=0' \
+          'UBUNTU_CORE_BOOT=1' \
+          'EDK_TOOLS_PATH=${PWD}/BaseTools' \
+          'EARLY_ETH_ENABLED=1' \
+          'UBSAN_UEFI_GCC_FLAG_ALIGNMENT=-Wno-misleading-indentation' \
+          'TARGET_BOARD_TYPE_AUTO=1'  \
+          BOOTLOADER_PLATFORM=msmcobalt SIGNED_KERNEL=1 \
+          USER_BUILD_VARIANT=0 \
+          DEVICE_STATUS=DEFAULT_UNLOCK=true \
+          TARGET_ARCHITECTURE=aarch64 \
+          -f makefile all
+      cp out/Build/DEBUG_CLANG35/FV/abl.elf ${SNAPCRAFT_PART_INSTALL}/abl.elf.nonsecure
+    organize:
+      '*': blobs/
+
 build-packages:
     - wget
     - python2
