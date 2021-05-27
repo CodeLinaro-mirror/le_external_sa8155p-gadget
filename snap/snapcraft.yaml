@@ -201,6 +201,24 @@ parts:
     stage:
       - blobs/
 
+  hooks:
+    plugin: dump
+    source: hooks
+    source-type: local
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_HOOKS:-}" ]; then
+        if [ -d ${SA8155P_GADGET_SNAP_HOOKS} ]; then
+          cp -r ${SA8155P_GADGET_SNAP_HOOKS}/* ${SNAPCRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_HOOKS} ${SNAPCRAFT_PART_SRC}
+        fi
+      else
+        echo "Missing env SA8155P_GADGET_SNAP_HOOKS no hooks will be included"
+      fi
+    organize:
+      '*': meta/hooks/
+
 build-packages:
     - wget
     - python2
