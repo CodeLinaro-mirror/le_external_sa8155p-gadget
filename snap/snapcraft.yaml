@@ -34,3 +34,12 @@ parts:
       fi
     organize:
       '*': blobs/
+
+build-packages:
+    - wget
+    - python2
+    - python3
+    - clang
+    - gcc-aarch64-linux-gnu
+    - gwenhywfar-tools
+    - build-essential
