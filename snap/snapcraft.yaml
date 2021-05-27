@@ -5,6 +5,7 @@ summary: SA8155 Automotive Development Platform gadget snap
 description: |
  Support files for booting Automotive Development Platform
 
+adopt-info: sign-assets
 type: gadget
 base: core20
 
@@ -150,6 +151,55 @@ parts:
       LICENSE: LICENSE_for_ptool
     prime:
       - -*
+
+  sign-assets:
+    plugin: nil
+    after:
+      - abl
+      - prebuilt
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SA8155P_GADGET_SNAP_SECTOOLS:-}" ]; then
+        if [ -d ${SA8155P_GADGET_SNAP_SECTOOLS} ]; then
+          ln -sf ${SA8155P_GADGET_SNAP_SECTOOLS} \
+              ${SNAPCRAFT_PART_SRC}/sectools
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_SECTOOLS} \
+              ${SNAPCRAFT_PART_SRC}/sectools
+        fi
+      else
+        echo "!! Missing env SA8155P_GADGET_SNAP_SECTOOLS pointing to sectools"
+        echo "!! Produced snap won't be bootable"
+      fi
+    override-build: |
+      SNAP_VERSION="20-3"
+      if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
+        # we have sectools, sign boot assets
+        ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
+          sign \
+          --sectools ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py \
+          --config ${SNAPCRAFT_PART_BUILD}/sectools/config/sm8150/sm8150_secimage.xml \
+          --in ${SNAPCRAFT_STAGE}/blobs \
+          --out ${SNAPCRAFT_PART_INSTALL} \
+          --workdir ${SNAPCRAFT_PART_BUILD}
+        snapcraftctl set-version ${SNAP_VERSION}
+      else
+        # create sym links to unsigned blobs to satisfy build
+        for a in $(ls ${SNAPCRAFT_STAGE}/blobs)
+        do
+          filename="$(basename ${a})"
+          extension="${filename##*.}"
+          if [ "${extension}" = "nonsecure" ] || [ "${extension}" = "qsigned" ]; then
+            ln -sf ${filename} \
+                  ${SNAPCRAFT_PART_INSTALL}/${filename%.*}
+          fi
+        done
+        snapcraftctl set-version ${SNAP_VERSION}-unsigned
+      fi
+    organize:
+      '*': blobs/
+    stage:
+      - blobs/
 
 build-packages:
     - wget
