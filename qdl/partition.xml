@@ -17,9 +17,9 @@
         <partition label="ssd" size_in_kb="ssd-size" type="2C86E742-745E-4FDD-BFD8-B6A7AC638772" bootable="false" readonly="false" filename="" />
         <partition label="persist" size_in_kb="persist-size" type="6C95E238-E343-4BA8-B489-8681ED22AD0B" bootable="false" readonly="false" filename="" />
         <partition label="misc" size_in_kb="misc-size" type="04600328-0CC3-47B8-8EF1-B192C39E3E1F" bootable="false" readonly="false" filename="" />
+        <partition label="ubuntu-seed" size_in_kb="ubuntu-seed-size" type="0FC63DAF-8483-4772-8E79-3D69D8477DE4" bootable="false" readonly="false" filename="ubuntu-seed.img" sparse="true"/>
         <partition label="ubuntu-save" size_in_kb="ubuntu-save-size" type="0FC63DAF-8483-4772-8E79-3D69D8477DE4" bootable="false" readonly="false" />
         <partition label="ubuntu-boot" size_in_kb="ubuntu-boot-size" type="0FC63DAF-8483-4772-8E79-3D69D8477DE4" bootable="false" readonly="false" sparse="true"/>
-        <partition label="ubuntu-seed" size_in_kb="ubuntu-seed-size" type="0FC63DAF-8483-4772-8E79-3D69D8477DE4" bootable="false" readonly="false" filename="ubuntu-seed.img" sparse="true"/>
         <partition label="ubuntu-data" size_in_kb="ubuntu-data-size" type="0FC63DAF-8483-4772-8E79-3D69D8477DE4" bootable="false" readonly="false" />
     </physical_partition>
 
