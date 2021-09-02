@@ -4,3 +4,8 @@ stage/
 *.snap
 snap/plugins/__pycache__
 snap/.snapcraft/
+pre-built/
+hooks/
+sectool/
+edk2*/
+build.sh

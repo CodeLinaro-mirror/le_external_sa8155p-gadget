@@ -45,7 +45,12 @@ parts:
     override-pull: |
       # allow custom source definition
       if [ -n "${SA8155P_GADGET_SNAP_EDK2:-}" ]; then
-        git clone ${SA8155P_GADGET_SNAP_EDK2} ${SNAPCRAFT_PART_SRC}
+        if [ -d ${SA8155P_GADGET_SNAP_EDK2} ]; then
+          cp -r ${SA8155P_GADGET_SNAP_EDK2}/* ${SNAPCRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_EDK2} \
+              ${SNAPCRAFT_PART_SRC}
+        fi
       else
         snapcraftctl pull
       fi
@@ -172,7 +177,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="20-5"
+      SNAP_VERSION="20-6"
       if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
