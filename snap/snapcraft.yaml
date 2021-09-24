@@ -188,6 +188,14 @@ parts:
           --out ${SNAPCRAFT_PART_INSTALL} \
           --workdir ${SNAPCRAFT_PART_BUILD}
         snapcraftctl set-version ${SNAP_VERSION}
+        python2 ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py \
+          fuseblower -p sm8150 -gad --sign -o secdatdir -v
+        ENABLE_SEC_ELF="${ENABLE_SEC_ELF:-0}"
+        if [ "$ENABLE_SEC_ELF" -eq 1 ]; then
+          cp secdatdir/fuseblower_output/v2/sec.elf ${SNAPCRAFT_PART_INSTALL}/sec.elf
+        else
+          cp secdatdir/fuseblower_output/v2/sec.elf ${SNAPCRAFT_PART_INSTALL}/sec.elf.disabled
+        fi
       else
         # create sym links to unsigned blobs to satisfy build
         for a in $(ls ${SNAPCRAFT_STAGE}/blobs)
