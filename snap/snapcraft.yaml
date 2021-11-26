@@ -237,3 +237,7 @@ build-packages:
     - gcc-aarch64-linux-gnu
     - gwenhywfar-tools
     - build-essential
+    - on amd64:
+      - gcc-aarch64-linux-gnu
+    - on arm64:
+      - gcc
