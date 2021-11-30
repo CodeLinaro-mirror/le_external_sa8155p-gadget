@@ -21,6 +21,7 @@ Optional env variables:
  - SA8155P_GADGET_SNAP_SECTOOLS: sectools with configured signing key
  - SA8155P_GADGET_SNAP_EDK2: override edk2 to use
  - SA8155P_GADGET_SNAP_HOOKS: custom hooks to be included
+ - SA8155P_GADGET_SNAP_ENABLE_SEC_ELF: set to 1 to build sec.elf (fuse blower)
 
 ## Boot assets signing
 If sectools are not provided, included boot assets are signed with key configured
@@ -37,3 +38,13 @@ $ ./sign-boot-assets sign-repack \
    --config <path to the sectools config to be used for the signing>
    --gadget-snap <path to the existing gadget snap to be signed and repacked>
    [--workdir <optional working directory>]
+
+## Secure boot
+If `SA8155P_GADGET_SNAP_ENABLE_SEC_ELF=1` is declared during building, the `sec.elf`
+(fuse blower) will be built as well.
+When running the `flashall` script, it will flash the `sec.elf` to the `secdata`
+partition to blow fuses and enable secure boot.
+
+If `SA8155P_GADGET_SNAP_ENABLE_SEC_ELF` is not defined or is not equal to 1, the
+recipe still builds the fuse blower, but the filename will be `sec.elf.disabled`.
+Users can rename it manually to enable secure boot.
