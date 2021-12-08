@@ -13,7 +13,7 @@ architectures:
   - build-on: [amd64, arm64]
     run-on: arm64
 
-confinement: strict
+confinement: devmode
 grade: stable
 
 apps:
