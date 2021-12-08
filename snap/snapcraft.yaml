@@ -16,6 +16,13 @@ architectures:
 confinement: strict
 grade: stable
 
+apps:
+  init-post-boot:
+    daemon: oneshot
+    command: usr/bin/init_post_boot.sh start
+    plugs:
+      - post-boot-init
+
 parts:
   prebuilt:
     plugin: dump
@@ -35,6 +42,11 @@ parts:
       fi
     organize:
       '*': blobs/
+
+  init-post-boot:
+    plugin: nil
+    override-build: |
+      install -m 775 -D ${SNAPCRAFT_PROJECT_DIR}/init_post_boot.sh ${SNAPCRAFT_PART_INSTALL}/usr/bin/init_post_boot.sh
 
   abl:
     plugin: nil
@@ -177,7 +189,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="20-7"
+      SNAP_VERSION="20-8"
       if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
@@ -231,6 +243,22 @@ parts:
       fi
     organize:
       '*': meta/hooks/
+
+plugs:
+  post-boot-init:
+    interface: system-files
+    read:
+      - /proc
+      - /sys/devices/soc0/machine
+    write:
+      - /sys/devices/system/cpu
+      - /sys/devices/platform/soc
+      - /sys/devices/virtual/npu
+      - /sys/module/cpu_boost
+      - /sys/module/lowmemorykiller
+      - /sys/module/lpm_levels
+      - /proc/sys/kernel
+      - /proc/sys/vm
 
 slots:
   volume-ssd:
