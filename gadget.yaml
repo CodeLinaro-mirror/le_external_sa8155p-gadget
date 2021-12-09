@@ -64,6 +64,9 @@ volumes:
   lun-3:
     schema: gpt
     structure:
+      - name: ALIGN_TO_128K_1
+        size: 106496
+        type: FDE1604B-D68B-4BD4-973D-962AE7A1ED88
       - name: cdt
         size: 131072
         type: A19F205F-CCD8-4B6D-8F1E-2D9BC24CFFB1
@@ -306,6 +309,9 @@ volumes:
   lun-5:
     schema: gpt
     structure:
+      - name: ALIGN_TO_128K_2
+        size: 106496
+        type: 6891A3B7-0CCC-4705-BB53-2673CAC193BD
       - name: modemst1
         size: 2M
         type: EBBEADAF-22C9-E33B-8F5D-0E81686A68CB

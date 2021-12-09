@@ -41,7 +41,7 @@
     <!-- QCOM development requirement: Ensure all partitions in LUN3 is a multiple of 128k
          Linux Android customers can ignore this requirement -->
     <physical_partition>
-        <partition label="ALIGN_TO_128K_1" size_in_kb="104" type="FDE1604B-D68B-4BD4-973D-962AE7A1ED88" bootable="false" readonly="true" />
+        <partition label="ALIGN_TO_128K_1" size_in_kb="ALIGN_TO_128K_1-size" type="FDE1604B-D68B-4BD4-973D-962AE7A1ED88" bootable="false" readonly="true" />
         <partition label="cdt" size_in_kb="cdt-size" type="A19F205F-CCD8-4B6D-8F1E-2D9BC24CFFB1" bootable="false" readonly="true" filename="adp_1_1.0.bin" />
         <partition label="ddr" size_in_kb="ddr-size" type="20A0C19C-286A-42FA-9CE7-F64C3226A794" bootable="false" readonly="true"/>
         <partition label="last_parti" size_in_kb="0" type="00000000-0000-0000-0000-000000000000" bootable="false" readonly="true" filename="" />
@@ -119,7 +119,7 @@
     <!-- QCOM development requirement: Ensure all partitions in LUN5 is a multiple of 128k.
          Linux Android customers can ignore this requirement -->
     <physical_partition>
-        <partition label="ALIGN_TO_128K_2" size_in_kb="104" type="6891a3b7-0ccc-4705-bb53-2673cac193bd" bootable="false" readonly="true" />
+        <partition label="ALIGN_TO_128K_2" size_in_kb="ALIGN_TO_128K_2-size" type="6891A3B7-0CCC-4705-BB53-2673CAC193BD" bootable="false" readonly="true" />
         <partition label="modemst1" size_in_kb="modemst1-size" type="EBBEADAF-22C9-E33B-8F5D-0E81686A68CB" bootable="false" readonly="false" filename=""/>
         <partition label="modemst2" size_in_kb="modemst2-size" type="0A288B1F-22C9-E33B-8F5D-0E81686A68CB" bootable="false" readonly="false" filename=""/>
         <partition label="fsg" size_in_kb="fsg-size" type="638FF8E2-22C9-E33B-8F5D-0E81686A68CB" bootable="false" readonly="true" filename=""/>
