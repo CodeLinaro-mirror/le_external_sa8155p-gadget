@@ -133,7 +133,7 @@ volumes:
         content:
             - image: blobs/devcfg_auto.mbn
       - name: qupfw_a
-        size: 76800
+        size: 77824
         type: 21d1219f-2ed1-4ab4-930a-41a16ae75f7f
         content:
             - image: blobs/qupv3fw.elf
@@ -207,7 +207,7 @@ volumes:
         size: 131072
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: qupfw_b
-        size: 76800
+        size: 77824
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: vendor_b
         size: 100M
