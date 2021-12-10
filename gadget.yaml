@@ -263,8 +263,7 @@ volumes:
       - name: logfs
         size: 8M
         type: BC0330EB-3410-4951-A617-03898DBE3372
-        content:
-            - image: blobs/logfs_ufs_8mb.bin
+        filesystem: vfat
       - name: cateloader
         size: 2M
         type: AA9A5C4C-4F1F-7D3A-014A-22BD33BF7191
