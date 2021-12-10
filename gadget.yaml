@@ -239,9 +239,6 @@ volumes:
             - image: blobs/snapbootsel.bin
       # These are non A/B partitions. In a A/B build these would not be updated via a OTA update
       # recovery boot image
-      - name: sec
-        size: 16384
-        type: 303E6AC3-AF15-4C54-9E9B-D9A8FBECF401
       - name: devinfo
         size: 4096
         type: 65ADDCF4-0C5C-4D9A-AC2D-D90B5CBFCD03
