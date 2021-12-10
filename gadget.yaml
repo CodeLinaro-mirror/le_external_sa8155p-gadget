@@ -297,7 +297,7 @@ volumes:
         size: 524288
         type: 165BD6BC-9250-4AC8-95A7-A93F4A440066
       - name: secdata
-        size: 25600
+        size: 28672
         type: 76cfc7ef-039d-4e2c-b81e-4dd8c2cb2a93
       - name: catefv
         size: 524288
