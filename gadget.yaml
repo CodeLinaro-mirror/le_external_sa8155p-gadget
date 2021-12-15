@@ -64,6 +64,9 @@ volumes:
   lun-3:
     schema: gpt
     structure:
+      - name: ALIGN_TO_128K_1
+        size: 106496
+        type: FDE1604B-D68B-4BD4-973D-962AE7A1ED88
       - name: cdt
         size: 131072
         type: A19F205F-CCD8-4B6D-8F1E-2D9BC24CFFB1
@@ -133,7 +136,7 @@ volumes:
         content:
             - image: blobs/devcfg_auto.mbn
       - name: qupfw_a
-        size: 76800
+        size: 77824
         type: 21d1219f-2ed1-4ab4-930a-41a16ae75f7f
         content:
             - image: blobs/qupv3fw.elf
@@ -207,7 +210,7 @@ volumes:
         size: 131072
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: qupfw_b
-        size: 76800
+        size: 77824
         type: 77036CD4-03D5-42BB-8ED1-37E5A88BAA34
       - name: vendor_b
         size: 100M
@@ -236,9 +239,6 @@ volumes:
             - image: blobs/snapbootsel.bin
       # These are non A/B partitions. In a A/B build these would not be updated via a OTA update
       # recovery boot image
-      - name: sec
-        size: 16384
-        type: 303E6AC3-AF15-4C54-9E9B-D9A8FBECF401
       - name: devinfo
         size: 4096
         type: 65ADDCF4-0C5C-4D9A-AC2D-D90B5CBFCD03
@@ -263,8 +263,7 @@ volumes:
       - name: logfs
         size: 8M
         type: BC0330EB-3410-4951-A617-03898DBE3372
-        content:
-            - image: blobs/logfs_ufs_8mb.bin
+        filesystem: vfat
       - name: cateloader
         size: 2M
         type: AA9A5C4C-4F1F-7D3A-014A-22BD33BF7191
@@ -294,7 +293,7 @@ volumes:
         size: 524288
         type: 165BD6BC-9250-4AC8-95A7-A93F4A440066
       - name: secdata
-        size: 25600
+        size: 28672
         type: 76cfc7ef-039d-4e2c-b81e-4dd8c2cb2a93
       - name: catefv
         size: 524288
@@ -306,6 +305,9 @@ volumes:
   lun-5:
     schema: gpt
     structure:
+      - name: ALIGN_TO_128K_2
+        size: 106496
+        type: 6891A3B7-0CCC-4705-BB53-2673CAC193BD
       - name: modemst1
         size: 2M
         type: EBBEADAF-22C9-E33B-8F5D-0E81686A68CB
