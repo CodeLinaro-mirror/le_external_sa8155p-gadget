@@ -264,6 +264,9 @@ slots:
   volume-ssd:
     interface: raw-volume
     path: /dev/sda1
+  gnss-serial:
+    interface: serial-port
+    path: /dev/ttyHS1
 
 build-packages:
     - wget
