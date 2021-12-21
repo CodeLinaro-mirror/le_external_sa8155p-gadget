@@ -49,7 +49,7 @@ get_part_names() {
   done
 }
 if [ "${2}" = "recovery" ]; then
-  echo -e $(get_part_names ${1} 'system-recovery-image' '--recovery-' )
+  echo -e $(get_part_names ${1} 'system-seed-image' '--recovery-' )
 fi
 if [ "${2}" = "runtime" ]; then
   echo -e $(get_part_names ${1} 'system-boot-image\|bootimg' '--boot-' )
