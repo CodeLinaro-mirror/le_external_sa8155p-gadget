@@ -114,8 +114,7 @@ volumes:
       - name: boot-ra
         size: 100M
         type: 20117F86-E985-4357-B9EE-374BC1D8487D
-        passthrough:
-          role: system-recovery-image
+        role: system-seed-image
       - name: boot-a
         size: 100M
         type: 20117F86-E985-4357-B9EE-374BC1D8487D
@@ -157,8 +156,7 @@ volumes:
       - name: snaprecoverysel
         size: 131072
         type: B214D5E4-D442-45E6-B8C6-01BDCD82D396
-        passthrough:
-          role: system-recovery-select
+        role: system-seed-select
         content:
             - image: snaprecoverysel.bin
       - name: snapbootsel
@@ -194,8 +192,7 @@ volumes:
       - name: boot-rb
         size: 100M
         type: 20117F86-E985-4357-B9EE-374BC1D8487D
-        passthrough:
-          role: system-recovery-image
+        role: system-seed-image
       - name: boot-b
         size: 100M
         type: 20117F86-E985-4357-B9EE-374BC1D8487D
@@ -227,8 +224,7 @@ volumes:
       - name: snaprecoveryselbak
         size: 131072
         type: B214D5E4-D442-45E6-B8C6-01BDCD82D396
-        passthrough:
-          role: system-recovery-select
+        role: system-seed-select
         content:
             - image: snaprecoverysel.bin
       - name: snapbootselbak
@@ -238,7 +234,6 @@ volumes:
         content:
             - image: blobs/snapbootsel.bin
       # These are non A/B partitions. In a A/B build these would not be updated via a OTA update
-      # recovery boot image
       - name: devinfo
         size: 4096
         type: 65ADDCF4-0C5C-4D9A-AC2D-D90B5CBFCD03
