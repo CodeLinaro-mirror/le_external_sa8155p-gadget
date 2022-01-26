@@ -244,6 +244,11 @@ parts:
     organize:
       '*': meta/hooks/
 
+  force-rescan:
+    plugin: nil
+    override-build: |
+      touch ${SNAPCRAFT_PART_INSTALL}/force-partition-table-reload-via-device-rescan.txt
+
 plugs:
   post-boot-init:
     interface: system-files
