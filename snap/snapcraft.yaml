@@ -273,6 +273,11 @@ slots:
   gnss-serial:
     interface: serial-port
     path: /dev/ttyHS1
+  gnss-custom-devices:
+    interface: custom-device
+    devices:
+      - /dev/at_usb0
+      - /dev/gnss_sirf
 
 build-packages:
     - wget
