@@ -189,7 +189,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="20-8"
+      SNAP_VERSION="20-9"
       if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
