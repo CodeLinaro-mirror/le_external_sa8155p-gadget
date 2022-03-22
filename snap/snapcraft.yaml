@@ -258,7 +258,20 @@ plugs:
       - /sys/devices/soc0/machine
     write:
       - /sys/devices/system/cpu
-      - /sys/devices/platform/soc
+      - /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem
+      - /sys/devices/platform/soc/soc:qcom,cpu-cpu-llcc-bw
+      - /sys/devices/platform/soc/soc:qcom,cpu-llcc-ddr-bw
+      - /sys/devices/platform/soc/soc:qcom,npu-npu-ddr-bw
+      - /sys/devices/platform/soc/soc:qcom,cpu0-cpu-l3-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu0-cpu-llcc-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu0-llcc-ddr-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu4-cpu-l3-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu4-cpu-llcc-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu4-llcc-ddr-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu7-cpu-l3-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu4-cpu-ddr-latfloor
+      - /sys/devices/platform/soc/soc:qcom,cpu4-cpu-l3-lat
+      - /sys/devices/platform/soc/soc:qcom,cpu7-cpu-l3-lat
       - /sys/devices/virtual/npu
       - /sys/module/cpu_boost
       - /sys/module/lowmemorykiller
