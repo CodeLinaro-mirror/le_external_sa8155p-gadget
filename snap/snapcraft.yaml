@@ -291,6 +291,10 @@ slots:
     devices:
       - /dev/at_usb0
       - /dev/gnss_sirf
+  ice-custom-devices:
+    interface: custom-device
+    devices:
+      - /dev/iceufs
 
 build-packages:
     - wget
