@@ -21,6 +21,8 @@ apps:
     daemon: oneshot
     command: usr/bin/init_post_boot.sh start
     plugs:
+      - cpu-control
+      - power-control
       - post-boot-init
 
 parts:
@@ -254,10 +256,8 @@ plugs:
   post-boot-init:
     interface: system-files
     read:
-      - /proc
       - /sys/devices/soc0/machine
     write:
-      - /sys/devices/system/cpu
       - /sys/devices/platform/soc/780130.qfprom/qfprom0/nvmem
       - /sys/devices/platform/soc/soc:qcom,cpu-cpu-llcc-bw
       - /sys/devices/platform/soc/soc:qcom,cpu-llcc-ddr-bw
@@ -273,11 +273,9 @@ plugs:
       - /sys/devices/platform/soc/soc:qcom,cpu4-cpu-l3-lat
       - /sys/devices/platform/soc/soc:qcom,cpu7-cpu-l3-lat
       - /sys/devices/virtual/npu
-      - /sys/module/cpu_boost
-      - /sys/module/lowmemorykiller
-      - /sys/module/lpm_levels
-      - /proc/sys/kernel
-      - /proc/sys/vm
+      - /sys/module/lowmemorykiller/parameters/oom_reaper
+      - /proc/sys/vm/watermark_scale_factor
+      - /proc/sys/vm/reap_mem_on_sigkill
 
 slots:
   volume-ssd:
