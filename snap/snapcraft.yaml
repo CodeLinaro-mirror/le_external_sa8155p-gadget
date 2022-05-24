@@ -7,7 +7,7 @@ description: |
 
 adopt-info: sign-assets
 type: gadget
-base: core20
+base: core22
 
 architectures:
   - build-on: [amd64, arm64]
