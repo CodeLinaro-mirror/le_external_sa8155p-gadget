@@ -73,6 +73,9 @@ parts:
       # make sure default python is 2.x
       mkdir -p bin
       ln -f -s $(which python2) bin/python
+      # make sure we default to clang-11
+      sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-11 100
+      sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-11 100
       export PATH="${SNAPCRAFT_PART_BUILD}/bin:${PATH}"
       export CC=gcc
       export CXX=g++
@@ -101,6 +104,9 @@ parts:
           'DEVICE_STATUS=DEFAULT_UNLOCK=true' \
           -f makefile all
       cp out/Build/DEBUG_CLANG35/FV/abl.elf ${SNAPCRAFT_PART_INSTALL}/abl.elf.nonsecure
+      # clean clang alternatives
+      sudo update-alternatives --remove-all clang
+      sudo update-alternatives --remove-all clang++
     organize:
       '*': blobs/
 
@@ -298,7 +304,7 @@ build-packages:
     - wget
     - python2
     - python3
-    - clang
+    - clang-11
     - gcc-aarch64-linux-gnu
     - gwenhywfar-tools
     - build-essential
