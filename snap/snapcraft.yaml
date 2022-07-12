@@ -10,8 +10,7 @@ type: gadget
 base: core22
 
 architectures:
-  - build-on: [amd64, arm64]
-    run-on: arm64
+  - arm64
 
 confinement: strict
 grade: stable
@@ -34,9 +33,9 @@ parts:
       # allow custom source definition
       if [ -n "${SA8155P_GADGET_SNAP_BOOT_ASSETS:-}" ]; then
         if [ -d ${SA8155P_GADGET_SNAP_BOOT_ASSETS} ]; then
-          cp -r ${SA8155P_GADGET_SNAP_BOOT_ASSETS}/* ${SNAPCRAFT_PART_SRC}
+          cp -r ${SA8155P_GADGET_SNAP_BOOT_ASSETS}/* ${CRAFT_PART_SRC}
         else
-          git clone --depth 1 ${SA8155P_GADGET_SNAP_BOOT_ASSETS} ${SNAPCRAFT_PART_SRC}
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_BOOT_ASSETS} ${CRAFT_PART_SRC}
         fi
       else
         echo "!!! Missing env SA8155P_GADGET_SNAP_BOOT_ASSETS pointing to boot assets"
@@ -48,7 +47,7 @@ parts:
   init-post-boot:
     plugin: nil
     override-build: |
-      install -m 775 -D ${SNAPCRAFT_PROJECT_DIR}/init_post_boot.sh ${SNAPCRAFT_PART_INSTALL}/usr/bin/init_post_boot.sh
+      install -m 775 -D ${CRAFT_PROJECT_DIR}/init_post_boot.sh ${CRAFT_PART_INSTALL}/usr/bin/init_post_boot.sh
 
   abl:
     plugin: nil
@@ -60,13 +59,13 @@ parts:
       # allow custom source definition
       if [ -n "${SA8155P_GADGET_SNAP_EDK2:-}" ]; then
         if [ -d ${SA8155P_GADGET_SNAP_EDK2} ]; then
-          cp -r ${SA8155P_GADGET_SNAP_EDK2}/* ${SNAPCRAFT_PART_SRC}
+          cp -r ${SA8155P_GADGET_SNAP_EDK2}/* ${CRAFT_PART_SRC}
         else
           git clone --depth 1 ${SA8155P_GADGET_SNAP_EDK2} \
-              ${SNAPCRAFT_PART_SRC}
+              ${CRAFT_PART_SRC}
         fi
       else
-        snapcraftctl pull
+        craftctl default
       fi
     override-build: |
       [ -e out ] && rm -rf out
@@ -76,14 +75,13 @@ parts:
       # make sure we default to clang-11
       sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-11 100
       sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-11 100
-      export PATH="${SNAPCRAFT_PART_BUILD}/bin:${PATH}"
+      export PATH="${CRAFT_PART_BUILD}/bin:${PATH}"
       export CC=gcc
       export CXX=g++
       export LD=ld
       export AR=ar
       export LINUX_BOOT_CPU_SELECTION_ENABLED=1
       export TARGET_LINUX_BOOT_CPU_ID=7
-      export clang_dir=${SNAPCRAFT_STAGE}/recipe-sysroot-native
       make -j 1 \
           'CLANG_BIN=/usr/bin/' \
           'CLANG_PREFIX=/usr/bin/aarch64-linux-gnu-' \
@@ -103,7 +101,7 @@ parts:
           'USER_BUILD_VARIANT=0' \
           'DEVICE_STATUS=DEFAULT_UNLOCK=true' \
           -f makefile all
-      cp out/Build/DEBUG_CLANG35/FV/abl.elf ${SNAPCRAFT_PART_INSTALL}/abl.elf.nonsecure
+      cp out/Build/DEBUG_CLANG35/FV/abl.elf ${CRAFT_PART_INSTALL}/abl.elf.nonsecure
       # clean clang alternatives
       sudo update-alternatives --remove-all clang
       sudo update-alternatives --remove-all clang++
@@ -117,8 +115,8 @@ parts:
       - partioning-tool
     override-build: |
       echo "Updating partition.xml sizes from gadget.yaml"
-      sizes=$(grep -e 'size' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
-      for name in $(grep -e '- name:' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
+      sizes=$(grep -e 'size' ${CRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
+      for name in $(grep -e '- name:' ${CRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
       do
         set $sizes; size=$1; shift; sizes="$*";
         case $size in
@@ -132,12 +130,12 @@ parts:
             -e 's/\"'"${name}"'-size\"/\"'"${size}"'\"/g' \
             partition.xml
       done
-      python3 ${SNAPCRAFT_STAGE}/ptool.py -x partition.xml -t .
+      python3 ${CRAFT_STAGE}/ptool.py -x partition.xml -t .
       [ -e rawprogram0_BLANK_GPT.xml ] && rm rawprogram*_BLANK_GPT.xml
       [ -e rawprogram0_WIPE_PARTITIONS.xml ] && rm rawprogram*_WIPE_PARTITIONS.xml
-      cp rawprogram*.xml ${SNAPCRAFT_PART_INSTALL}
-      cp patch*.xml ${SNAPCRAFT_PART_INSTALL}
-      cp gpt_* ${SNAPCRAFT_PART_INSTALL}
+      cp rawprogram*.xml ${CRAFT_PART_INSTALL}
+      cp patch*.xml ${CRAFT_PART_INSTALL}
+      cp gpt_* ${CRAFT_PART_INSTALL}
     organize:
       '*': blobs/
     stage:
@@ -151,19 +149,19 @@ parts:
     source: snap-boot-sel
     source-type: local
     override-pull: |
-      snapcraftctl pull
+      craftctl default
       wget https://raw.githubusercontent.com/snapcore/snapd/master/include/lk/snappy_boot_common.h
       wget https://raw.githubusercontent.com/snapcore/snapd/master/include/lk/snappy_boot_v2.h
     override-build: |
       gcc lk-boot-env.c -I/usr/include/ -o lk-boot-env
       # configure initial boot environment
-      ./lk-boot-env --runtime --write ${SNAPCRAFT_PART_INSTALL}/snapbootsel.bin \
+      ./lk-boot-env --runtime --write ${CRAFT_PART_INSTALL}/snapbootsel.bin \
                     --bootimg-file boot.img \
-                    $( ./parse-yaml.sh ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml runtime )
-      ./lk-boot-env --recovery --write ${SNAPCRAFT_PART_INSTALL}/snaprecoverysel.bin \
+                    $( ./parse-yaml.sh ${CRAFT_PROJECT_DIR}/gadget.yaml runtime )
+      ./lk-boot-env --recovery --write ${CRAFT_PART_INSTALL}/snaprecoverysel.bin \
                     --bootimg-file boot.img \
-                    $( ./parse-yaml.sh ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml recovery )
-      ln -sf snaprecoverysel.bin ${SNAPCRAFT_PART_INSTALL}/lk.conf
+                    $( ./parse-yaml.sh ${CRAFT_PROJECT_DIR}/gadget.yaml recovery )
+      ln -sf snaprecoverysel.bin ${CRAFT_PART_INSTALL}/lk.conf
     organize:
       snapbootsel.bin: blobs/snapbootsel.bin
 
@@ -175,7 +173,7 @@ parts:
     organize:
       LICENSE: LICENSE_for_ptool
     prime:
-      - -*
+      - -'*'
 
   sign-assets:
     plugin: nil
@@ -187,10 +185,10 @@ parts:
       if [ -n "${SA8155P_GADGET_SNAP_SECTOOLS:-}" ]; then
         if [ -d ${SA8155P_GADGET_SNAP_SECTOOLS} ]; then
           ln -sf ${SA8155P_GADGET_SNAP_SECTOOLS} \
-              ${SNAPCRAFT_PART_SRC}/sectools
+              ${CRAFT_PART_SRC}/sectools
         else
           git clone --depth 1 ${SA8155P_GADGET_SNAP_SECTOOLS} \
-              ${SNAPCRAFT_PART_SRC}/sectools
+              ${CRAFT_PART_SRC}/sectools
         fi
       else
         echo "!! Missing env SA8155P_GADGET_SNAP_SECTOOLS pointing to sectools"
@@ -198,36 +196,39 @@ parts:
       fi
     override-build: |
       SNAP_VERSION="22-1"
-      if [ -e ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py ]; then
+      if [ -e ${CRAFT_PART_BUILD}/sectools/sectools.py ]; then
+        mkdir -p bin
+        cp ${CRAFT_PROJECT_DIR}/openssl bin/openssl
+        export PATH="${CRAFT_PART_BUILD}/bin:${PATH}"
         # we have sectools, sign boot assets
-        ${SNAPCRAFT_PROJECT_DIR}/sign-boot-assets \
+        ${CRAFT_PROJECT_DIR}/sign-boot-assets \
           sign \
-          --sectools ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py \
-          --config ${SNAPCRAFT_PART_BUILD}/sectools/config/sm8150/sm8150_secimage.xml \
-          --in ${SNAPCRAFT_STAGE}/blobs \
-          --out ${SNAPCRAFT_PART_INSTALL} \
-          --workdir ${SNAPCRAFT_PART_BUILD}
-        snapcraftctl set-version ${SNAP_VERSION}
-        python2 ${SNAPCRAFT_PART_BUILD}/sectools/sectools.py \
+          --sectools ${CRAFT_PART_BUILD}/sectools/sectools.py \
+          --config ${CRAFT_PART_BUILD}/sectools/config/sm8150/sm8150_secimage.xml \
+          --in ${CRAFT_STAGE}/blobs \
+          --out ${CRAFT_PART_INSTALL} \
+          --workdir ${CRAFT_PART_BUILD}
+        craftctl set version=${SNAP_VERSION}
+        python2 ${CRAFT_PART_BUILD}/sectools/sectools.py \
           fuseblower -p sm8150 -gad --sign -o secdatdir -v
         SA8155P_GADGET_SNAP_ENABLE_SEC_ELF="${SA8155P_GADGET_SNAP_ENABLE_SEC_ELF:-0}"
         if [ "$SA8155P_GADGET_SNAP_ENABLE_SEC_ELF" -eq 1 ]; then
-          cp secdatdir/fuseblower_output/v2/sec.elf ${SNAPCRAFT_PART_INSTALL}/sec.elf
+          cp secdatdir/fuseblower_output/v2/sec.elf ${CRAFT_PART_INSTALL}/sec.elf
         else
-          cp secdatdir/fuseblower_output/v2/sec.elf ${SNAPCRAFT_PART_INSTALL}/sec.elf.disabled
+          cp secdatdir/fuseblower_output/v2/sec.elf ${CRAFT_PART_INSTALL}/sec.elf.disabled
         fi
       else
         # create sym links to unsigned blobs to satisfy build
-        for a in $(ls ${SNAPCRAFT_STAGE}/blobs)
+        for a in $(ls ${CRAFT_STAGE}/blobs)
         do
           filename="$(basename ${a})"
           extension="${filename##*.}"
           if [ "${extension}" = "nonsecure" ] || [ "${extension}" = "qsigned" ]; then
             ln -sf ${filename} \
-                  ${SNAPCRAFT_PART_INSTALL}/${filename%.*}
+                  ${CRAFT_PART_INSTALL}/${filename%.*}
           fi
         done
-        snapcraftctl set-version ${SNAP_VERSION}-unsigned
+        craftctl set version=${SNAP_VERSION}-unsigned
       fi
     organize:
       '*': blobs/
@@ -242,9 +243,9 @@ parts:
       # allow custom source definition
       if [ -n "${SA8155P_GADGET_SNAP_HOOKS:-}" ]; then
         if [ -d ${SA8155P_GADGET_SNAP_HOOKS} ]; then
-          cp -r ${SA8155P_GADGET_SNAP_HOOKS}/* ${SNAPCRAFT_PART_SRC}
+          cp -r ${SA8155P_GADGET_SNAP_HOOKS}/* ${CRAFT_PART_SRC}
         else
-          git clone --depth 1 ${SA8155P_GADGET_SNAP_HOOKS} ${SNAPCRAFT_PART_SRC}
+          git clone --depth 1 ${SA8155P_GADGET_SNAP_HOOKS} ${CRAFT_PART_SRC}
         fi
       else
         echo "Missing env SA8155P_GADGET_SNAP_HOOKS no hooks will be included"
@@ -255,8 +256,8 @@ parts:
   force-rescan:
     plugin: nil
     override-build: |
-      mkdir -p ${SNAPCRAFT_PART_INSTALL}/meta
-      touch ${SNAPCRAFT_PART_INSTALL}/meta/force-partition-table-reload-via-device-rescan
+      mkdir -p ${CRAFT_PART_INSTALL}/meta
+      touch ${CRAFT_PART_INSTALL}/meta/force-partition-table-reload-via-device-rescan
 
 plugs:
   post-boot-init:
