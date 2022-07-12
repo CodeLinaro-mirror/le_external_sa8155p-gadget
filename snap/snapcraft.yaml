@@ -115,20 +115,24 @@ parts:
       - partioning-tool
     override-build: |
       echo "Updating partition.xml sizes from gadget.yaml"
-      sizes=$(grep -e 'size' ${CRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
-      for name in $(grep -e '- name:' ${CRAFT_PROJECT_DIR}/gadget.yaml | awk -F ": " '{ print $2}')
-      do
-        set $sizes; size=$1; shift; sizes="$*";
-        case $size in
-          (0)  size="0" ;;
-          (*G | *g) size=$(expr $(echo $size | sed -e 's/G//g' -e 's/g//g') \* 1024 \* 1024) ;;
-          (*M | *m) size=$(expr $(echo $size | sed -e 's/M//g' -e 's/m//g') \* 1024) ;;
-          (*K | *k) size=$(echo $size | sed -e 's/K//g' -e 's/k//g') ;;
-          (*) size=$(expr $size / 1024) ;;
+      convert_size() {
+        case $1 in
+          (0)  echo "0" ;;
+          (*G | *g) echo $(expr $(echo ${1} | sed -e 's/G//g' -e 's/g//g') \* 1024 \* 1024) ;;
+          (*M | *m) echo $(expr $(echo ${1} | sed -e 's/M//g' -e 's/m//g') \* 1024) ;;
+          (*K | *k) echo $(echo ${1} | sed -e 's/K//g' -e 's/k//g') ;;
+          (*) echo $(expr ${1} / 1024) ;;
         esac
+      }
+      for p_name in $(yq eval '.volumes.[].structure.[].name' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml)
+      do
+        export p=${p_name}
+        p_size=$(yq eval '.volumes.[].structure.[] | select(.name == env(p)) | .size' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml)
+        p_size=$(convert_size ${p_size})
+        echo -e "OK: partition: ${p_name} - ${p_size}"
         sed -i \
-            -e 's/\"'"${name}"'-size\"/\"'"${size}"'\"/g' \
-            partition.xml
+          -e 's/\"'"${p_name}"'-size\"/\"'"${p_size}"'\"/g' \
+          partition.xml
       done
       python3 ${CRAFT_STAGE}/ptool.py -x partition.xml -t .
       [ -e rawprogram0_BLANK_GPT.xml ] && rm rawprogram*_BLANK_GPT.xml
@@ -136,6 +140,8 @@ parts:
       cp rawprogram*.xml ${CRAFT_PART_INSTALL}
       cp patch*.xml ${CRAFT_PART_INSTALL}
       cp gpt_* ${CRAFT_PART_INSTALL}
+    build-snaps:
+      - yq
     organize:
       '*': blobs/
     stage:
