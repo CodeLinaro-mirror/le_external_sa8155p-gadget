@@ -260,12 +260,6 @@ parts:
     organize:
       '*': meta/hooks/
 
-  force-rescan:
-    plugin: nil
-    override-build: |
-      mkdir -p ${CRAFT_PART_INSTALL}/meta
-      touch ${CRAFT_PART_INSTALL}/meta/force-partition-table-reload-via-device-rescan
-
 plugs:
   post-boot-init:
     interface: system-files
