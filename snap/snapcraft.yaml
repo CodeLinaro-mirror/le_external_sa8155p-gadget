@@ -125,10 +125,10 @@ parts:
           (*) echo $(expr ${1} / 1024) ;;
         esac
       }
-      for p_name in $(yq eval '.volumes.[].structure.[].name' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml)
+      for p_name in $(cat ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | yq eval '.volumes.[].structure.[].name')
       do
         export p=${p_name}
-        p_size=$(yq eval '.volumes.[].structure.[] | select(.name == env(p)) | .size' ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml)
+        p_size=$(cat ${SNAPCRAFT_PROJECT_DIR}/gadget.yaml | yq eval '.volumes.[].structure.[] | select(.name == env(p)) | .size')
         p_size=$(convert_size ${p_size})
         echo -e "OK: partition: ${p_name} - ${p_size}"
         sed -i \
