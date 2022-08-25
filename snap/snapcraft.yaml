@@ -204,9 +204,6 @@ parts:
     override-build: |
       SNAP_VERSION="22-1"
       if [ -e ${CRAFT_PART_BUILD}/sectools/sectools.py ]; then
-        mkdir -p bin
-        cp ${CRAFT_PROJECT_DIR}/openssl bin/openssl
-        export PATH="${CRAFT_PART_BUILD}/bin:${PATH}"
         # we have sectools, sign boot assets
         ${CRAFT_PROJECT_DIR}/sign-boot-assets \
           sign \
@@ -259,12 +256,6 @@ parts:
       fi
     organize:
       '*': meta/hooks/
-
-  force-rescan:
-    plugin: nil
-    override-build: |
-      mkdir -p ${CRAFT_PART_INSTALL}/meta
-      touch ${CRAFT_PART_INSTALL}/meta/force-partition-table-reload-via-device-rescan
 
 plugs:
   post-boot-init:
