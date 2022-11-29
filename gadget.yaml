@@ -322,3 +322,6 @@ defaults:
   system:
     refresh:
       retain: 2
+    watchdog:
+      runtime-timeout: 1m
+      shutdown-timeout: 1m
