@@ -286,6 +286,24 @@ slots:
   volume-ssd:
     interface: raw-volume
     path: /dev/sda1
+  volume-xbl-a:
+    interface: raw-volume
+    path: /dev/sdb1
+  volume-xbl-b:
+    interface: raw-volume
+    path: /dev/sdc1
+  volume-ubuntu-seed:
+    interface: raw-volume
+    path: /dev/sda4
+  volume-ubuntu-save:
+    interface: raw-volume
+    path: /dev/sda5
+  volume-ubuntu-boot:
+    interface: raw-volume
+    path: /dev/sda6
+  volume-ubuntu-data:
+    interface: raw-volume
+    path: /dev/sda7
   gnss-serial:
     interface: serial-port
     path: /dev/ttyHS1
