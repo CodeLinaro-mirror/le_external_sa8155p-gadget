@@ -304,6 +304,9 @@ build-packages:
     - python2
     - python3
     - clang-11
-    - gcc-aarch64-linux-gnu
     - gwenhywfar-tools
     - build-essential
+    - on arm64:
+        - gcc
+    - else:
+        - gcc-aarch64-linux-gnu
