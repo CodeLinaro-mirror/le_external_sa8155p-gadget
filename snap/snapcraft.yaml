@@ -294,16 +294,29 @@ slots:
     devices:
       - /dev/at_usb0
       - /dev/gnss_sirf
-  ice-custom-devices:
+  dma-heap-qseecom:
     interface: custom-device
     devices:
-      - /dev/iceufs
+      - /dev/dma_heap/qcom,qseecom
+    udev-tagging:
+      - kernel: "qcom,qseecom"
+        subsystem: "dma_heap"
+  dma-heap-qseecom-ta:
+    interface: custom-device
+    devices:
+      - /dev/dma_heap/qcom,qseecom-ta
+    udev-tagging:
+      - kernel: "qcom,qseecom-ta"
+        subsystem: "dma_heap"
 
 build-packages:
     - wget
     - python2
     - python3
     - clang-11
-    - gcc-aarch64-linux-gnu
     - gwenhywfar-tools
     - build-essential
+    - on arm64:
+        - gcc
+    - else:
+        - gcc-aarch64-linux-gnu
