@@ -81,8 +81,6 @@ parts:
       export CXX=g++
       export LD=ld
       export AR=ar
-      export LINUX_BOOT_CPU_SELECTION_ENABLED=1
-      export TARGET_LINUX_BOOT_CPU_ID=7
       make -j 1 \
           'CLANG_BIN=/usr/bin/' \
           'CLANG_PREFIX=/usr/bin/aarch64-linux-gnu-' \
