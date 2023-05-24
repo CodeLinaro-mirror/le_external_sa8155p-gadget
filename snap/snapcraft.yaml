@@ -276,6 +276,17 @@ plugs:
       - /sys/module/lowmemorykiller/parameters/oom_reaper
       - /proc/sys/vm/watermark_scale_factor
       - /proc/sys/vm/reap_mem_on_sigkill
+      # more paths for uc22
+      - /sys/bus/platform/devices/soc:mem_dump
+      - /sys/devices/platform/soc@0/10a2000.dcc_v2
+      - /sys/devices/platform/soc@0/2c00000.qcom,kgsl-3d0/kgsl/kgsl-3d0
+      - /sys/devices/platform/soc@0/6002000.stm/coresight-stm/traceid
+      - /sys/devices/platform/soc@0/6b02000.tpdm/coresight-tpdm-swao-0
+      - /sys/devices/platform/soc@0/6048000.tmc/coresight-tmc-etr
+      - /sys/devices/platform/soc@0/6b04000.cti/coresight-cti-swao_cti0
+      - /sys/devices/platform/soc@0/7860000.tpdm/coresight-tpdm-apss
+      - /sys/devices/virtual/stm_source/ftrace/stm_source_link
+      - /sys/kernel/config/stp-policy/coresight-stm:p_ost.policy
 
 slots:
   volume-ssd:
