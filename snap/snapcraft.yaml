@@ -27,6 +27,18 @@ apps:
       - post-boot-init
       - system-trace
 
+  qseecomd:
+    daemon: simple
+    command: usr/bin/qseecomd
+    plugs:
+      - block-devices
+      - plug-dma-heap-qseecom
+      - plug-dma-heap-qseecom-ta
+      - plug-ufs-rpmb
+      - scsi-generic
+      - tee
+      - wake-lock
+
 parts:
   prebuilt:
     plugin: dump
@@ -202,7 +214,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="22-4"
+      SNAP_VERSION="22-5"
       if [ -e ${CRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${CRAFT_PROJECT_DIR}/sign-boot-assets \
@@ -257,6 +269,32 @@ parts:
     organize:
       '*': meta/hooks/
 
+  # this part if optional, it enables qseecomd
+  fde-hooks:
+    plugin: dump
+    source: .
+    source-type: local
+    stage-packages:
+      - libstdc++6:${CRAFT_TARGET_ARCH}
+    override-pull: |
+      # allow custom source definition
+      if [ -n "${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE:-}" ]; then
+        if [ -d ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ]; then
+          cp -r ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE}/* ${CRAFT_PART_SRC}
+        else
+          git clone --depth 1 ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ${CRAFT_PART_SRC}
+        fi
+        mkdir -p ${CRAFT_PART_SRC}/meta/hooks
+        mv ${CRAFT_PART_SRC}/usr/bin/fde-setup ${CRAFT_PART_SRC}/meta/hooks/fde-setup
+        ln -s fde-reveal-key  ${CRAFT_PART_SRC}/usr/bin/fde-setup
+      else
+        echo "Missing env SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE, remove qseecomd daemon!"
+      fi
+    stage:
+      # pick minimal amount of binaries
+      - usr/lib/${CRAFT_ARCH_TRIPLET}/lib*so*
+      - usr/bin/qseecomd
+
 plugs:
   post-boot-init:
     interface: system-files
@@ -292,6 +330,17 @@ plugs:
       - /sys/devices/platform/soc@0/7860000.tpdm/coresight-tpdm-apss
       - /sys/devices/virtual/stm_source/ftrace/stm_source_link
       - /sys/kernel/config/stp-policy/coresight-stm:p_ost.policy
+  plug-dma-heap-qseecom:
+    interface: custom-device
+  plug-dma-heap-qseecom-ta:
+    interface: custom-device
+  plug-ufs-rpmb:
+    interface: custom-device
+  wake-lock:
+    interface: system-files
+    write:
+      - /sys/power/wake_lock
+      - /sys/power/wake_unlock
 
 slots:
   volume-ssd:
