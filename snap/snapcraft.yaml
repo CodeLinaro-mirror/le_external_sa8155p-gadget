@@ -16,6 +16,9 @@ architectures:
 confinement: strict
 grade: stable
 
+assumes:
+  - snapd2.60
+
 apps:
   init-post-boot:
     daemon: oneshot
