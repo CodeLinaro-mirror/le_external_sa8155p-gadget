@@ -340,7 +340,11 @@ slots:
     udev-tagging:
       - kernel: "qcom,qseecom-ta"
         subsystem: "dma_heap"
-
+  ufs-rpmb:
+    interface: custom-device
+    devices:
+      - /dev/bsg/0:0:0:49476
+      - /dev/bsg/ufs-bsg0
 build-packages:
     - wget
     - python2
