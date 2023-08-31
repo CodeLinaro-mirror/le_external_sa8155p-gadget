@@ -217,7 +217,7 @@ parts:
         echo "!! Produced snap won't be bootable"
       fi
     override-build: |
-      SNAP_VERSION="22-5"
+      SNAP_VERSION="22-6"
       if [ -e ${CRAFT_PART_BUILD}/sectools/sectools.py ]; then
         # we have sectools, sign boot assets
         ${CRAFT_PROJECT_DIR}/sign-boot-assets \
@@ -287,9 +287,6 @@ parts:
         else
           git clone --depth 1 ${SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE} ${CRAFT_PART_SRC}
         fi
-        mkdir -p ${CRAFT_PART_SRC}/meta/hooks
-        mv ${CRAFT_PART_SRC}/usr/bin/fde-setup ${CRAFT_PART_SRC}/meta/hooks/fde-setup
-        ln -s fde-reveal-key  ${CRAFT_PART_SRC}/usr/bin/fde-setup
       else
         echo "Missing env SNAPDRAGON_KERNEL_FDE_HOOK_BUNDLE, remove qseecomd daemon!"
       fi
